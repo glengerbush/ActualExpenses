@@ -1065,7 +1065,7 @@ fn check_automatic_entry() {
         ("date", json!("2026-01-01")),
         ("category_id", json!(F)),
         ("cleared", json!(true)),
-        ("notes", json!("")),
+        ("notes", json!("Manual")),
     ] {
         assert_eq!(original["data"][field], value);
     }

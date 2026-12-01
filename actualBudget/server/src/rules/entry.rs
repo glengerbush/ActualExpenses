@@ -70,7 +70,7 @@ pub(super) async fn create(
             let clock=sync::clock(db,&b,proposed.as_deref())?;
             if after["deleted"]==true{return Ok(json!({"response_status":201,"response_body":{"data":after,"snapshot":sync::cursor(db,&b)?,"edit_clock":clock}}));}
             let mut fields=serde_json::Map::new();
-            for field in ["id","account_id","amount","date","cleared","payee_id","category_id","new_payee","new_category"] {if let Some(value)=after.get(field){fields.insert(field.into(),value.clone());}}
+            for field in ["id","account_id","amount","date","notes","cleared","payee_id","category_id","new_payee","new_category"] {if let Some(value)=after.get(field){fields.insert(field.into(),value.clone());}}
             for (new,field) in [("new_payee","payee_id"),("new_category","category_id")] {if fields.get(new).is_some_and(Value::is_object){fields.insert(field.into(),Value::Null);}}
             let transfer=if let Some(payee)=fields["payee_id"].as_str(){crate::payees_tags::record(db,&b,"payees",payee)?["transfer_account_id"].as_str().map(str::to_owned)}else{None};
             if transfer.is_some(){fields.insert("payee_id".into(),Value::Null);}

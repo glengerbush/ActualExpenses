@@ -27,18 +27,6 @@ try {
     opening_balance: 0,
     opening_date: "2026-01-01",
   });
-  const id = randomUUID();
-  const notes = "Receipt for café ☕\nShared groceries <not HTML>";
-  await call(root + "/transactions", {
-    id,
-    account_id: account,
-    amount: -250,
-    date: "2026-01-02",
-    notes,
-  });
-  expect(
-    (await call(root + `/transactions/${id}`, { amount: -350 }, "PATCH")).notes,
-  ).toBe(notes);
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
     args: ["--no-sandbox"],
@@ -47,6 +35,23 @@ try {
     viewport: { width: 1440, height: 1000 },
   });
   await page.goto(url);
+  const notes = "Receipt for café ☕\nShared groceries <not HTML>";
+  await page
+    .getByRole("button", { name: "Add transaction", exact: true })
+    .click();
+  await page.getByLabel("Amount", { exact: true }).fill("2.50");
+  await page.getByLabel("Notes (optional)", { exact: true }).fill(notes);
+  await page
+    .getByRole("button", { name: "Save transaction", exact: true })
+    .click();
+  await expect(page.locator(".transaction-form")).toHaveCount(0);
+  const [created] = await call(root + "/transactions");
+  expect(created.notes).toBe(notes);
+  const id = created.id;
+  expect(
+    (await call(root + `/transactions/${id}`, { amount: -350 }, "PATCH")).notes,
+  ).toBe(notes);
+  await page.reload();
   const row = page.locator(`[data-transaction-id="${id}"]`);
   await expect(row).toContainText("Shared groceries <not HTML>");
   await row.click();

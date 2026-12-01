@@ -43,7 +43,8 @@ try {
     id: tx,
     account_id: a,
     category_id: c,
-    date: "2026-11-01",
+    // Keep the first monthly repeat in the future during the budget retry below.
+    date: new Date().toISOString().slice(0, 10),
     amount: -1250,
     notes: "Receipt detail",
   });

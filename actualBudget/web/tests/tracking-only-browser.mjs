@@ -192,13 +192,22 @@ c.close();os.unlink(f.name)`,
     await expect(
       page.getByRole("button", { name: label, exact: true }),
     ).toHaveCount(0);
+  const month = page.getByRole("textbox", {
+    name: "Budget month",
+    exact: true,
+  });
+  await month.fill("Nov-26");
+  await month.press("Enter");
   await page.getByLabel("Months displayed").selectOption("3");
   await expect(page.locator(".budget-month")).toHaveCount(3);
   const row = page
     .locator(".budget-month")
     .first()
     .locator(`.budget-category[data-id="${category}"]`);
-  const planned = row.getByRole("textbox", { name: /^Planned Groceries for/ });
+  const planned = row.getByRole("textbox", {
+    name: "Planned Groceries for November 2026",
+    exact: true,
+  });
   await planned.fill("130");
   await planned.press("Enter");
   await expect(planned).toHaveValue("130.00");
